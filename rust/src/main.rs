@@ -238,10 +238,10 @@ async fn main() -> Result<()> {
         let token = args.ma_token.as_deref().unwrap_or_default().trim().to_string();
         (Ma::start(ma::ws_url(&args.ma_url), token), tokio::spawn(std::future::pending()))
     };
-    let (stop_tx, stop) = watch::channel(false);
+    let stop = Arc::new(watch::Sender::new(false));
     let (devices, devices_rx) = watch::channel(Vec::new());
     let mut ssdp = ssdp::Ssdp::new(args.ip, devices_rx)?;
-    let common = Common { ma, http, dir, record: args.record, stop };
+    let common = Common { ma, http, dir, record: args.record, stop: stop.clone() };
     let mut players = tokio::spawn(Players { args, common, ports, shown: HashMap::new(), devices }.run());
 
     let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
@@ -254,10 +254,10 @@ async fn main() -> Result<()> {
     }
     tracing::info!("stopping");
     ssdp.byebye().await;
-    // sessions say goodbye to YouTube; they hold a receiver until they are done
-    let _ = stop_tx.send(true);
+    // sessions say goodbye to YouTube; they listen until they are done
+    stop.send_replace(true);
     players.abort();
-    let _ = tokio::time::timeout(Duration::from_secs(3), stop_tx.closed()).await;
+    let _ = tokio::time::timeout(Duration::from_secs(3), stop.closed()).await;
     // not by returning: that would wait for the thread that reads stdin
     std::process::exit(0)
 }

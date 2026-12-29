@@ -37,7 +37,8 @@ pub struct Common {
     pub dir: PathBuf,
     /// record every lounge message; holds account names, so owner-only
     pub record: bool,
-    pub stop: watch::Receiver<bool>,
+    /// only sessions listen, so that nobody listening means they are done
+    pub stop: Arc<watch::Sender<bool>>,
 }
 
 pub struct Target {
@@ -51,7 +52,7 @@ pub struct Target {
     dir: PathBuf,
     record: bool,
     session: Mutex<Option<mpsc::Sender<Pairing>>>,
-    stop: watch::Receiver<bool>,
+    stop: Arc<watch::Sender<bool>>,
 }
 
 impl Target {
@@ -148,7 +149,7 @@ impl Connection {
     }
 
     async fn run(mut self, first: Vec<Incoming>, mut pairings: mpsc::Receiver<Pairing>) {
-        let mut stop = self.target.stop.clone();
+        let mut stop = self.target.stop.subscribe();
         let name = self.target.name.clone();
         let mut pending = first;
         let mut failures = 0;

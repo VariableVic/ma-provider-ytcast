@@ -149,7 +149,8 @@ class YTCastProvider(PluginProvider):
         if (runner := self._runner) is None:
             return
         self._runner = None
-        runner.cancel()
+        if not runner.cancelling():  # Music Assistant does it itself when it stops; twice would cut _stop short
+            runner.cancel()
         with suppress(asyncio.CancelledError):
             await runner
 
