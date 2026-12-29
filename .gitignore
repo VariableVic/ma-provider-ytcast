@@ -1,0 +1,5 @@
+rust/target/
+ytcast/bin/
+dist/
+__pycache__/
+.DS_Store

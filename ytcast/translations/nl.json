@@ -1,0 +1,15 @@
+{
+  "config_entries": {
+    "connected_players": {
+      "label": "Verbonden spelers",
+      "description": "De spelers die in de castlijst van de YouTube Music-app staan. Laat dit leeg om er geen te tonen. Je kunt dit ook per speler aanzetten, bij de instellingen van die speler."
+    },
+    "max_volume": {
+      "label": "Maximumvolume",
+      "description": "De telefoon kan een speler niet harder zetten dan dit."
+    }
+  },
+  "manifest": {
+    "description": "Zet je spelers in de castlijst van de YouTube Music-app. De telefoon is de afstandsbediening; Music Assistant speelt de nummers af via zijn eigen YouTube Music-bron."
+  }
+}

@@ -1,0 +1,72 @@
+name: Build
+
+# Tests and builds on both systems. A tag v* also makes a release (as a pre-release, so the text
+# can be written and the catalog does not take it by itself).
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: write # the release
+      id-token: write # PyPI, trusted publishing
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: x86_64, runner: ubuntu-24.04}
+          - {arch: aarch64, runner: ubuntu-24.04-arm}
+    env:
+      TARGET: ${{ matrix.arch }}-unknown-linux-gnu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - run: cargo fmt --check
+        working-directory: rust
+      - run: cargo clippy --locked --all-targets -- -D warnings
+        working-directory: rust
+      - run: cargo test --locked
+        working-directory: rust
+      - run: uvx ruff check .
+      - name: Build the wheel and the program
+        working-directory: rust
+        run: |
+          uvx --from 'maturin[zig]>=1.9,<2' maturin build --release --locked --zig \
+            --target "$TARGET" --compatibility manylinux_2_28 --out ../dist
+          mkdir -p ../ytcast/bin
+          install -m 755 "target/$TARGET/release/ytcast" "../ytcast/bin/ytcast-linux-${{ matrix.arch }}"
+          cp "../ytcast/bin/ytcast-linux-${{ matrix.arch }}" ../dist/
+          ls -l ../dist
+      - name: In a real Music Assistant
+        run: sh tests/in-music-assistant.sh ghcr.io/music-assistant/server:latest
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --title "$GITHUB_REF_NAME" \
+            --notes "Early version. See the README for how to install it." || gh release view "$GITHUB_REF_NAME"
+          gh release upload "$GITHUB_REF_NAME" dist/*
+      - name: PyPI
+        if: startsWith(github.ref, 'refs/tags/v') && vars.PUBLISH_TO_PYPI == 'true'
+        run: uv publish --trusted-publishing always dist/*.whl
+
+  catalog:
+    name: Catalog checks
+    uses: music-assistant/community-catalog/.github/workflows/check-provider.yml@main
+    with:
+      folder: ytcast
+      channel: "2.11"

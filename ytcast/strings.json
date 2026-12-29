@@ -1,0 +1,15 @@
+{
+  "config_entries": {
+    "connected_players": {
+      "label": "[%key:common::config_entries::connected_players::label%]",
+      "description": "The players that show up in the cast list of the YouTube Music app. Leave empty to show none. You can also turn this on per player, in the settings of that player."
+    },
+    "max_volume": {
+      "label": "Maximum volume",
+      "description": "The phone can not set a player louder than this."
+    }
+  },
+  "manifest": {
+    "description": "Puts your players in the cast list of the YouTube Music app. The phone is the remote; Music Assistant plays the songs from its own YouTube Music source."
+  }
+}

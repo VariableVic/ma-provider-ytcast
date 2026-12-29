@@ -1,0 +1,9 @@
+line-length = 110
+target-version = "py314"
+
+[lint]
+extend-select = ["I", "B", "UP", "BLE"]
+
+[lint.per-file-ignores]
+# scripts: short and to the point
+"tests/*" = ["C4", "SIM", "B", "E401", "E701", "E722", "E731", "I001", "UP", "BLE"]

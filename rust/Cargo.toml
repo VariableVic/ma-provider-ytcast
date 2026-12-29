@@ -1,0 +1,31 @@
+[package]
+name = "ytcast"
+version = "0.1.0"
+description = "Cast from the YouTube Music app to the players of Music Assistant"
+license = "Apache-2.0"
+repository = "https://github.com/VariableVic/ma-provider-ytcast"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.104"
+axum = "0.8"
+clap = { version = "4.6.7", features = ["derive", "env"] }
+futures = "0.3.34"
+reqwest = { version = "0.13.5", default-features = false, features = ["gzip", "rustls", "http2"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+socket2 = { version = "0.6", features = ["all"] }
+tokio = { version = "1.53.2", features = ["io-std", "io-util", "macros", "rt-multi-thread", "net", "time", "sync", "signal"] }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "handshake"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+url = "2.5.8"
+uuid = { version = "1.28.0", features = ["v4", "v5"] }
+
+[dev-dependencies]
+# examples/fake_ma.rs speaks websocket as a server
+axum = { version = "0.8", features = ["ws"] }
+
+[profile.release]
+strip = true
+lto = "thin"

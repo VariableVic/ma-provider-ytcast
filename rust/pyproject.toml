@@ -1,0 +1,18 @@
+# The wheel only carries the program, so Music Assistant can install it as a requirement.
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "ytcast"
+description = "Cast from the YouTube Music app to the players of Music Assistant (program for its ytcast plugin)"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/VariableVic/ma-provider-ytcast"
+
+[tool.maturin]
+bindings = "bin"
+strip = true
