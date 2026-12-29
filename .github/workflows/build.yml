@@ -91,7 +91,11 @@ jobs:
     name: Catalog checks
     needs: [build, publish]
     if: ${{ !cancelled() && needs.build.result == 'success' && needs.publish.result != 'failure' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: ["2.11", "2.12", "beta", "nightly"]
     uses: music-assistant/community-catalog/.github/workflows/check-provider.yml@main
     with:
       folder: ytcast
-      channel: "2.11"
+      channel: ${{ matrix.channel }}
