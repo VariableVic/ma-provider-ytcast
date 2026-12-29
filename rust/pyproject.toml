@@ -6,6 +6,7 @@ build-backend = "maturin"
 [project]
 name = "ytcast"
 description = "Cast from the YouTube Music app to the players of Music Assistant (program for its ytcast plugin)"
+readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
 dynamic = ["version"]

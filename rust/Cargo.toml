@@ -1,6 +1,6 @@
 [package]
 name = "ytcast"
-version = "0.1.0"
+version = "0.1.1"
 description = "Cast from the YouTube Music app to the players of Music Assistant"
 license = "Apache-2.0"
 repository = "https://github.com/VariableVic/ma-provider-ytcast"

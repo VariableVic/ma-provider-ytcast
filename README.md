@@ -31,10 +31,9 @@ Only the YouTube Music app is supported, not the YouTube app.
 It is not in the community catalog yet, so for now this only works where you can add a folder to
 the Music Assistant container (not with the Home Assistant app):
 
-1. Download the source and, for your system, `ytcast-linux-x86_64` or `ytcast-linux-aarch64` from
-   the [releases](https://github.com/VariableVic/ma-provider-ytcast/releases). Put the program in
-   the folder `ytcast/bin` and make it executable (`chmod +x`).
-2. Mount the folder `ytcast` in the container as `providers/ytcast` of the package. For example in
+1. Download the source of the latest
+   [release](https://github.com/VariableVic/ma-provider-ytcast/releases).
+2. Mount its folder `ytcast` in the container as `providers/ytcast` of the package. For example in
    `compose.yaml` (the Python version differs per Music Assistant version):
 
    ```yaml
@@ -44,6 +43,9 @@ the Music Assistant container (not with the Home Assistant app):
 
 3. Restart Music Assistant, add **YouTube Music Cast** in the settings, and turn on **Enable
    YouTube Music Cast on this player** in the settings of a player.
+
+Music Assistant gets the program itself from [PyPI](https://pypi.org/project/ytcast/). A program in
+`ytcast/bin` (`ytcast-linux-x86_64` or `ytcast-linux-aarch64`, executable) goes before that one.
 
 A player that does not show up: close the YouTube Music app completely and open it again.
 
@@ -74,6 +76,10 @@ cd rust && cargo build --release && cd ..
 mkdir -p ytcast/bin && cp rust/target/release/ytcast ytcast/bin/ytcast-linux-$(uname -m)
 sh tests/in-music-assistant.sh
 ```
+
+A release: set the same version in `rust/Cargo.toml` and in the requirement in
+`ytcast/manifest.json`, commit, and push the tag (`v` and the version) before `main`: the checks on
+`main` need the package on PyPI.
 
 ## Thanks
 
