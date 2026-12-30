@@ -28,24 +28,17 @@ Only the YouTube Music app is supported, not the YouTube app.
 
 ## Install
 
-It is not in the community catalog yet, so for now this only works where you can add a folder to
-the Music Assistant container (not with the Home Assistant app):
+It is in the [community catalog](https://github.com/music-assistant/community-catalog) of Music
+Assistant:
 
-1. Download the source of the latest
-   [release](https://github.com/VariableVic/ma-provider-ytcast/releases).
-2. Mount its folder `ytcast` in the container as `providers/ytcast` of the package. For example in
-   `compose.yaml` (the Python version differs per Music Assistant version):
+1. In the settings of Music Assistant, open the Marketplace and turn on the community catalog (you
+   need to be an administrator).
+2. Install **YouTube Music Cast** and add it.
+3. Turn on **Enable YouTube Music Cast on this player** in the settings of each player you want in
+   the cast list.
 
-   ```yaml
-   volumes:
-     - ./ytcast:/app/venv/lib/python3.14/site-packages/music_assistant/providers/ytcast:ro
-   ```
-
-3. Restart Music Assistant, add **YouTube Music Cast** in the settings, and turn on **Enable
-   YouTube Music Cast on this player** in the settings of a player.
-
-Music Assistant gets the program itself from [PyPI](https://pypi.org/project/ytcast/). A program in
-`ytcast/bin` (`ytcast-linux-x86_64` or `ytcast-linux-aarch64`, executable) goes before that one.
+Music Assistant gets the program itself from [PyPI](https://pypi.org/project/ytcast/), and offers
+new versions as updates.
 
 A player that does not show up: close the YouTube Music app completely and open it again.
 
@@ -77,9 +70,15 @@ mkdir -p ytcast/bin && cp rust/target/release/ytcast ytcast/bin/ytcast-linux-$(u
 sh tests/in-music-assistant.sh
 ```
 
+To run a version of your own, mount the folder `ytcast` in the container as `providers/ytcast` of the
+package (`/app/venv/lib/python3.14/site-packages/music_assistant`; the Python version differs per
+Music Assistant version). A program in `ytcast/bin` (`ytcast-linux-x86_64` or
+`ytcast-linux-aarch64`, executable) goes before the one from PyPI.
+
 A release: set the same version in `rust/Cargo.toml` and in the requirement in
 `ytcast/manifest.json`, commit, and push the tag (`v` and the version) before `main`: the checks on
-`main` need the package on PyPI.
+`main` need the package on PyPI. The build makes a pre-release; write its notes and make it a normal
+release, then the catalog picks it up.
 
 ## Thanks
 
